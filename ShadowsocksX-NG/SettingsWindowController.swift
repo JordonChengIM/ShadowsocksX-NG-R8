@@ -209,6 +209,10 @@ class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTableVie
         advancedChanged = true
     }
 
+    @IBAction func allowLanAccessTap(_ sender: NSButton) {
+        advancedChanged = true
+    }
+
     // MARK: HTTP functions
     
     @IBAction func httpSaveTap(_ sender: NSButton) {

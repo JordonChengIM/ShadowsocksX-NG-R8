@@ -188,6 +188,75 @@ GCDWebServer *webServer = nil;
     [self stopPACServer];
 }
 
++ (NSString*)LANHostForRequest:(GCDWebServerRequest*)request {
+    NSString *hostPort = [request localAddressString];
+    if (hostPort.length == 0) {
+        hostPort = request.headers[@"Host"];
+    }
+    if (hostPort.length == 0) {
+        hostPort = [[NSUserDefaults standardUserDefaults] stringForKey:USERDEFAULTS_PAC_SERVER_LISTEN_ADDRESS];
+    }
+    if (hostPort.length == 0) {
+        return nil;
+    }
+
+    NSString *host = hostPort;
+    if ([host hasPrefix:@"["]) {
+        NSRange close = [host rangeOfString:@"]"];
+        if (close.location != NSNotFound) {
+            host = [host substringWithRange:NSMakeRange(1, close.location - 1)];
+        }
+    } else {
+        NSRange colon = [host rangeOfString:@":" options:NSBackwardsSearch];
+        if (colon.location != NSNotFound) {
+            host = [host substringToIndex:colon.location];
+        }
+    }
+    if ([host hasPrefix:@"::ffff:"]) {
+        host = [host substringFromIndex:7];
+    }
+    return host;
+}
+
++ (NSString*)rewritePAC:(NSString*)pac host:(NSString*)host {
+    if (pac.length == 0 || host.length == 0) {
+        return pac;
+    }
+    if ([host hasPrefix:@"127."] || [host isEqualToString:@"::1"] || [host isEqualToString:@"localhost"]) {
+        return pac;
+    }
+    if ([host containsString:@"%"]) {
+        // IPv6 link-local address with a zone id cannot be expressed in a PAC file.
+        return pac;
+    }
+
+    NSRange proxyRange = [pac rangeOfString:@"var proxy"];
+    if (proxyRange.location == NSNotFound) {
+        return pac;
+    }
+    NSRange rest = NSMakeRange(proxyRange.location, pac.length - proxyRange.location);
+    NSRange newline = [pac rangeOfString:@"\n" options:0 range:rest];
+    NSRange lineRange = NSMakeRange(proxyRange.location,
+                                    (newline.location == NSNotFound ? pac.length : newline.location) - proxyRange.location);
+    NSString *line = [pac substringWithRange:lineRange];
+
+    NSRegularExpression *regex = [NSRegularExpression regularExpressionWithPattern:@"(SOCKS5?\\s+)127\\.0\\.0\\.1(:[0-9]+)"
+                                                                           options:0
+                                                                             error:nil];
+    if (!regex) {
+        return pac;
+    }
+    NSString *proxyHost = [host containsString:@":"] ? [NSString stringWithFormat:@"[%@]", host] : host;
+    NSString *rewritten = [regex stringByReplacingMatchesInString:line
+                                                          options:0
+                                                            range:NSMakeRange(0, line.length)
+                                                     withTemplate:[NSString stringWithFormat:@"$1%@$2", proxyHost]];
+    if ([rewritten isEqualToString:line]) {
+        return pac;
+    }
+    return [pac stringByReplacingCharactersInRange:lineRange withString:rewritten];
+}
+
 + (NSString*)startPACServer:(NSString*) PACFilePath {
     //接受参数为以后使用定制PAC文件
     NSData * originalPACData;
@@ -199,17 +268,30 @@ GCDWebServer *webServer = nil;
         originalPACData = [NSData dataWithContentsOfFile: [NSString stringWithFormat:@"%@/%@/%@", NSHomeDirectory(), @".ShadowsocksX-NG", PACFilePath]];
         routerPath = [NSString stringWithFormat:@"/%@",PACFilePath];
     }
+    NSString *originalPAC = [[NSString alloc] initWithData:originalPACData encoding:NSUTF8StringEncoding];
     [self stopPACServer];
     webServer = [[GCDWebServer alloc] init];
     [webServer addHandlerForMethod:@"GET" path: routerPath requestClass:[GCDWebServerRequest class] processBlock:^GCDWebServerResponse *(GCDWebServerRequest *request) {
-        return [GCDWebServerDataResponse responseWithData: originalPACData contentType:@"application/x-ns-proxy-autoconfig"];
+        NSData *responseData = originalPACData;
+        if ([[NSUserDefaults standardUserDefaults] boolForKey:USERDEFAULTS_ALLOW_LAN_ACCESS] && originalPAC.length > 0) {
+            NSString *host = [ProxyConfHelper LANHostForRequest:request];
+            NSString *rewritten = [ProxyConfHelper rewritePAC:originalPAC host:host];
+            if (![rewritten isEqualToString:originalPAC]) {
+                responseData = [rewritten dataUsingEncoding:NSUTF8StringEncoding];
+            }
+        }
+        return [GCDWebServerDataResponse responseWithData: responseData contentType:@"application/x-ns-proxy-autoconfig"];
     }
      ];
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
     NSString * address = [defaults stringForKey:USERDEFAULTS_PAC_SERVER_LISTEN_ADDRESS];
     int port = (short)[defaults integerForKey:USERDEFAULTS_PAC_SERVER_LISTEN_PORT];
 
-    [webServer startWithOptions:@{@"BindToLocalhost":@YES, @"Port":@(port)} error:nil];
+    NSMutableDictionary *options = [@{@"Port": @(port)} mutableCopy];
+    if (![defaults boolForKey:USERDEFAULTS_ALLOW_LAN_ACCESS]) {
+        options[@"BindToLocalhost"] = @YES;
+    }
+    [webServer startWithOptions:options error:nil];
 
     return [NSString stringWithFormat:@"%@%@:%d%@",@"http://",address,port,routerPath];
 }

@@ -392,7 +392,13 @@ func writePrivoxyConfFile() -> Bool {
         let bundle = Bundle.main
         let examplePath = bundle.path(forResource: "privoxy.config.example", ofType: nil)
         var example = try String(contentsOfFile: examplePath!, encoding: .utf8)
-        example = example.replacingOccurrences(of: "{http}", with: defaults.string(forKey: USERDEFAULTS_LOCAL_HTTP_LISTEN_ADDRESS)! + ":" + String(defaults.integer(forKey: USERDEFAULTS_LOCAL_HTTP_LISTEN_PORT)))
+        let allowLan = defaults.bool(forKey: USERDEFAULTS_ALLOW_LAN_ACCESS)
+        if allowLan {
+            example = example.replacingOccurrences(of: "enable-remote-toggle 1", with: "enable-remote-toggle 0")
+            example = example.replacingOccurrences(of: "enable-remote-http-toggle 1", with: "enable-remote-http-toggle 0")
+        }
+        let httpListenAddress = allowLan ? "0.0.0.0" : defaults.string(forKey: USERDEFAULTS_LOCAL_HTTP_LISTEN_ADDRESS)!
+        example = example.replacingOccurrences(of: "{http}", with: httpListenAddress + ":" + String(defaults.integer(forKey: USERDEFAULTS_LOCAL_HTTP_LISTEN_PORT)))
         example = example.replacingOccurrences(of: "{socks5}", with: defaults.string(forKey: USERDEFAULTS_LOCAL_SOCKS5_LISTEN_ADDRESS)! + ":" + String(defaults.integer(forKey: USERDEFAULTS_LOCAL_SOCKS5_LISTEN_PORT)))
         let data = example.data(using: .utf8)
         

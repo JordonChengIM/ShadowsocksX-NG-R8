@@ -364,6 +364,21 @@
                                                 <binding destination="WMo-Q4-0Pp" name="value" keyPath="values.LocalSocks5.EnableVerboseMode" id="OBU-Yv-DKV"/>
                                             </connections>
                                         </button>
+                                        <button horizontalHuggingPriority="251" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="LAn-Bt-001">
+                                            <rect key="frame" x="257" y="82" width="219" height="22"/>
+                                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                            <buttonCell key="cell" type="check" title="Allow LAN Devices (PAC &amp; Proxy)" bezelStyle="regularSquare" imagePosition="left" state="off" inset="2" id="LAn-Cl-001">
+                                                <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                                <font key="font" metaFont="system"/>
+                                                <connections>
+                                                    <binding destination="WMo-Q4-0Pp" name="value" keyPath="values.AllowLANAccess" id="LAn-Bc-001"/>
+                                                </connections>
+                                            </buttonCell>
+                                            <connections>
+                                                <action selector="allowLanAccessTap:" target="-2" id="LAn-Ac-001"/>
+                                                <binding destination="WMo-Q4-0Pp" name="value" keyPath="values.AllowLANAccess" id="LAn-Bb-001"/>
+                                            </connections>
+                                        </button>
                                         <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="H0t-Wu-qeh">
                                             <rect key="frame" x="91" y="259" width="162" height="17"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>

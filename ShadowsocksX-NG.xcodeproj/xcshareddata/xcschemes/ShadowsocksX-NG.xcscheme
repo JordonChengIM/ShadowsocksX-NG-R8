@@ -70,20 +70,6 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "2E91F9FD8B0C7DA58DD330CBF2096926"
-               BuildableName = "Pods_ShadowsocksX_NGTests.framework"
-               BlueprintName = "Pods-ShadowsocksX-NGTests"
-               ReferencedContainer = "container:Pods/Pods.xcodeproj">
-            </BuildableReference>
-         </BuildActionEntry>
-         <BuildActionEntry
-            buildForTesting = "YES"
-            buildForRunning = "YES"
-            buildForProfiling = "YES"
-            buildForArchiving = "YES"
-            buildForAnalyzing = "YES">
-            <BuildableReference
-               BuildableIdentifier = "primary"
                BlueprintIdentifier = "9155E0B9A1C6F689BA4B61F3B690FDA1"
                BuildableName = "libPods-proxy_conf_helper.a"
                BlueprintName = "Pods-proxy_conf_helper"
@@ -121,16 +107,6 @@
          </BuildableReference>
       </MacroExpansion>
       <Testables>
-         <TestableReference
-            skipped = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "9B0BFFF31D0460A70040E62B"
-               BuildableName = "ShadowsocksX-NGTests.xctest"
-               BlueprintName = "ShadowsocksX-NGTests"
-               ReferencedContainer = "container:ShadowsocksX-NG.xcodeproj">
-            </BuildableReference>
-         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction

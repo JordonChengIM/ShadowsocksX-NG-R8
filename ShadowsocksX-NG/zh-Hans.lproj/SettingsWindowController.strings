@@ -2,6 +2,9 @@
 /* Class = "NSButtonCell"; title = "Enable Verbose Mode"; ObjectID = "08h-Vy-lwo"; */
 "08h-Vy-lwo.title" = "启用 Verbose 模式";
 
+/* Class = "NSButtonCell"; title = "Allow LAN Devices (PAC & Proxy)"; ObjectID = "LAn-Cl-001"; */
+"LAn-Cl-001.title" = "允许局域网设备使用 PAC 和代理";
+
 /* Class = "NSTextFieldCell"; title = "Local PAC Listen Address:"; ObjectID = "3Mm-G2-f8g"; */
 "3Mm-G2-f8g.title" = "本地 PAC 监听地址:";
 

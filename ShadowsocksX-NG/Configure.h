@@ -26,6 +26,7 @@ static NSString * const USERDEFAULTS_LOCAL_SOCKS5_LISTEN_ADDRESS = @"LocalSocks5
 static NSString * const USERDEFAULTS_LOCAL_HTTP_ON = @"LocalHTTPOn";
 static NSString * const USERDEFAULTS_PAC_SERVER_LISTEN_ADDRESS = @"PacServer.ListenAddress";
 static NSString * const USERDEFAULTS_PAC_SERVER_LISTEN_PORT = @"PacServer.ListenPort";
+static NSString * const USERDEFAULTS_ALLOW_LAN_ACCESS = @"AllowLANAccess";
 static NSString * const USERDEFAULTS_LOCAL_SOCKS5_TIMEOUT = @"LocalSocks5.Timeout";
 static NSString * const USERDEFAULTS_LOCAL_SOCKS5_ENABLE_UDP_RELAY = @"LocalSocks5.EnableUDPRelay";
 static NSString * const USERDEFAULTS_LOCAL_SOCKS5_ENABLE_VERBOSE_MODE = @"LocalSocks5.EnableVerboseMode";
